@@ -88,8 +88,17 @@ npm run build
 
 ## Screenshots
 
-> Add screenshots of the running application (Login/Register, Events Dashboard, Booking Modal, My Bookings, and Admin Panel) in a `screenshots/` folder and embed them here before final submission.
+### Login & Registration
+![Login Page](./screenshot/login.png)
+![Register Page](./screenshot/registerpage.png)
 
+### Events Dashboard & Booking Flow
+![Events Dashboard](./screenshot/eventdashboard.png)
+![Booking Modal](./screenshot/bookingmodal.png)
+
+### My Bookings & Admin Panel
+![My Bookings](./screenshot/my%20booking.png)
+![Admin Panel](./screenshot/admin%20panel.png)
 ---
 
 ## Test Report
