@@ -8,6 +8,7 @@ import {
 import { BookingRepository } from '../repositories/bookingRepository';
 import { EventRepository } from '../repositories/eventRepository';
 import { BookingRecord, BookingWithEvent, EventRecord } from '../types';
+import { parsePositiveWholeNumber } from '../utils/validators';
 
 /**
  * Handles atomic ticket booking, seat additions, booking lookups, and cancellations.
@@ -24,7 +25,7 @@ export class BookingService {
     eventId: number;
     rawTickets: unknown;
   }): { booking: BookingRecord; event: EventRecord } {
-    const tickets = this.parsePositiveWholeNumber(params.rawTickets, 'tickets');
+    const tickets = parsePositiveWholeNumber(params.rawTickets, 'tickets');
 
     return runInTransaction(this.db, () => {
       const event = this.eventRepository.findById(params.eventId);
@@ -60,7 +61,7 @@ export class BookingService {
   }
 
   addSeats(params: { eventId: number; rawSeats: unknown }): EventRecord {
-    const seats = this.parsePositiveWholeNumber(params.rawSeats, 'seats');
+    const seats = parsePositiveWholeNumber(params.rawSeats, 'seats');
 
     const existing = this.eventRepository.findById(params.eventId);
     if (!existing) {
@@ -121,12 +122,5 @@ export class BookingService {
         seatsAvailable: updatedEvent.seatsAvailable
       };
     });
-  }
-
-  private parsePositiveWholeNumber(value: unknown, field: string): number {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 1) {
-      throw new ValidationError(`${field} must be a whole number of at least 1`);
-    }
-    return value;
   }
 }

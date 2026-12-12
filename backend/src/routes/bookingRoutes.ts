@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response, Router } from 'express';
 import { BookingService } from '../services/bookingService';
-import { parsePositiveIntId } from '../services/eventService';
+import { parsePositiveIntId } from '../utils/validators';
 
 export interface BookingRouterDeps {
   bookingService: BookingService;

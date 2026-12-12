@@ -11,17 +11,12 @@ import {
   UpdateEventInput,
   UserRole
 } from '../types';
-
-/**
- * Parses and validates positive integer route IDs.
- */
-export function parsePositiveIntId(raw: string, label = 'ID'): number {
-  const num = Number(raw);
-  if (!Number.isInteger(num) || num <= 0) {
-    throw new ValidationError(`Invalid ${label}`);
-  }
-  return num;
-}
+import {
+  parseNonNegativeInteger,
+  parseNonNegativeNumber,
+  parseValidDateIso,
+  requireNonEmptyString
+} from '../utils/validators';
 
 /**
  * Handles event lifecycle, search filtering, and domain validation rules.
@@ -49,16 +44,16 @@ export class EventService {
       filters.category = query.category.trim();
     }
     if (typeof query.startDate === 'string' && query.startDate.trim()) {
-      filters.startDate = this.parseValidDateIso(query.startDate, 'startDate');
+      filters.startDate = parseValidDateIso(query.startDate, 'startDate');
     }
     if (typeof query.endDate === 'string' && query.endDate.trim()) {
-      filters.endDate = this.parseValidDateIso(query.endDate, 'endDate');
+      filters.endDate = parseValidDateIso(query.endDate, 'endDate');
     }
     if (query.minPrice !== undefined && query.minPrice !== '') {
-      filters.minPrice = this.parseNonNegativeNumber(query.minPrice, 'minPrice');
+      filters.minPrice = parseNonNegativeNumber(query.minPrice, 'minPrice');
     }
     if (query.maxPrice !== undefined && query.maxPrice !== '') {
-      filters.maxPrice = this.parseNonNegativeNumber(query.maxPrice, 'maxPrice');
+      filters.maxPrice = parseNonNegativeNumber(query.maxPrice, 'maxPrice');
     }
     if (query.includePast === 'true' && role === 'admin') {
       filters.includePast = true;
@@ -108,13 +103,13 @@ export class EventService {
   }
 
   private validateCreateInput(raw: Record<string, unknown>): CreateEventInput {
-    const eventCode = this.requireNonEmptyString(raw.eventCode, 'eventCode');
-    const name = this.requireNonEmptyString(raw.name, 'name');
-    const venue = this.requireNonEmptyString(raw.venue, 'venue');
-    const category = this.requireNonEmptyString(raw.category, 'category').toLowerCase();
-    const dateTime = this.parseValidDateIso(raw.dateTime, 'dateTime');
-    const ticketPrice = this.parseNonNegativeNumber(raw.ticketPrice, 'ticketPrice');
-    const seatsAvailable = this.parseNonNegativeInteger(raw.seatsAvailable, 'seatsAvailable');
+    const eventCode = requireNonEmptyString(raw.eventCode, 'eventCode');
+    const name = requireNonEmptyString(raw.name, 'name');
+    const venue = requireNonEmptyString(raw.venue, 'venue');
+    const category = requireNonEmptyString(raw.category, 'category').toLowerCase();
+    const dateTime = parseValidDateIso(raw.dateTime, 'dateTime');
+    const ticketPrice = parseNonNegativeNumber(raw.ticketPrice, 'ticketPrice');
+    const seatsAvailable = parseNonNegativeInteger(raw.seatsAvailable, 'seatsAvailable');
 
     return {
       eventCode,
@@ -131,25 +126,25 @@ export class EventService {
     const updates: UpdateEventInput = {};
 
     if (raw.eventCode !== undefined) {
-      updates.eventCode = this.requireNonEmptyString(raw.eventCode, 'eventCode');
+      updates.eventCode = requireNonEmptyString(raw.eventCode, 'eventCode');
     }
     if (raw.name !== undefined) {
-      updates.name = this.requireNonEmptyString(raw.name, 'name');
+      updates.name = requireNonEmptyString(raw.name, 'name');
     }
     if (raw.venue !== undefined) {
-      updates.venue = this.requireNonEmptyString(raw.venue, 'venue');
+      updates.venue = requireNonEmptyString(raw.venue, 'venue');
     }
     if (raw.category !== undefined) {
-      updates.category = this.requireNonEmptyString(raw.category, 'category').toLowerCase();
+      updates.category = requireNonEmptyString(raw.category, 'category').toLowerCase();
     }
     if (raw.dateTime !== undefined) {
-      updates.dateTime = this.parseValidDateIso(raw.dateTime, 'dateTime');
+      updates.dateTime = parseValidDateIso(raw.dateTime, 'dateTime');
     }
     if (raw.ticketPrice !== undefined) {
-      updates.ticketPrice = this.parseNonNegativeNumber(raw.ticketPrice, 'ticketPrice');
+      updates.ticketPrice = parseNonNegativeNumber(raw.ticketPrice, 'ticketPrice');
     }
     if (raw.seatsAvailable !== undefined) {
-      updates.seatsAvailable = this.parseNonNegativeInteger(raw.seatsAvailable, 'seatsAvailable');
+      updates.seatsAvailable = parseNonNegativeInteger(raw.seatsAvailable, 'seatsAvailable');
     }
 
     if (Object.keys(updates).length === 0) {
@@ -157,39 +152,5 @@ export class EventService {
     }
 
     return updates;
-  }
-
-  private requireNonEmptyString(value: unknown, field: string): string {
-    if (typeof value !== 'string' || !value.trim()) {
-      throw new ValidationError(`${field} is required`);
-    }
-    return value.trim();
-  }
-
-  private parseValidDateIso(value: unknown, field: string): string {
-    if (typeof value !== 'string' || !value.trim()) {
-      throw new ValidationError(`${field} must be a valid date/time string`);
-    }
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) {
-      throw new ValidationError(`${field} must be a valid date/time`);
-    }
-    return parsed.toISOString();
-  }
-
-  private parseNonNegativeNumber(value: unknown, field: string): number {
-    const num = typeof value === 'string' ? Number(value) : value;
-    if (typeof num !== 'number' || Number.isNaN(num) || !Number.isFinite(num) || num < 0) {
-      throw new ValidationError(`${field} must be a non-negative number`);
-    }
-    return num;
-  }
-
-  private parseNonNegativeInteger(value: unknown, field: string): number {
-    const num = typeof value === 'string' ? Number(value) : value;
-    if (typeof num !== 'number' || !Number.isInteger(num) || num < 0) {
-      throw new ValidationError(`${field} must be a non-negative whole number`);
-    }
-    return num;
   }
 }
