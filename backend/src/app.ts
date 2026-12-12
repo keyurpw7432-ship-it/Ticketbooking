@@ -38,6 +38,14 @@ export function createApp(options: CreateAppOptions): Express {
 
   const { authenticate, requireAdmin } = createAuthMiddleware(authService);
 
+  app.get('/', (_req, res) => {
+    res.json({
+      name: 'EventPulse Ticket Booking API',
+      status: 'ok',
+      health: '/api/health'
+    });
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
